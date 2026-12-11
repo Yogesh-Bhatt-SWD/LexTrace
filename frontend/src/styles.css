@@ -1,0 +1,83 @@
+/* LexTrace — LexisNexis / Westlaw style: white, dark navy text, ONE accent.
+   No gradients, no card grids, no emoji. Hierarchy from type + spacing. */
+:root {
+  --navy: #10243e;
+  --text: #1c2b3a;
+  --muted: #5b6b7c;
+  --line: #d9dee4;
+  --bg: #ffffff;
+  --bg-soft: #f4f6f8;
+  --accent: #c8102e; /* Lexis-style red, used only for the search button */
+  --accent-dark: #9c0c24;
+  --highlight: #ffe08a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: var(--text); background: var(--bg); font-size: 15px; line-height: 1.5; }
+a { color: var(--navy); }
+button { font-family: inherit; cursor: pointer; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+.brand { font-size: 20px; font-weight: 700; color: var(--navy); letter-spacing: 0.4px; }
+.brand small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 8px; }
+.topbar nav a { margin-left: 18px; font-size: 14px; text-decoration: none; color: var(--navy); }
+.topbar nav a:hover { text-decoration: underline; }
+
+.page { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.search-hero { padding: 56px 0 8px; text-align: left; }
+.search-hero h1 { font-size: 26px; color: var(--navy); margin: 0 0 6px; font-weight: 700; }
+.search-hero p { color: var(--muted); margin: 0 0 20px; font-size: 15px; }
+.search-row { display: flex; gap: 0; max-width: 760px; }
+.search-row input { flex: 1; padding: 13px 14px; font-size: 16px; border: 1px solid var(--line); border-right: none; border-radius: 3px 0 0 3px; font-family: inherit; }
+.search-row input:focus { outline: 2px solid var(--navy); outline-offset: -1px; }
+.search-row button { padding: 0 26px; background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 0 3px 3px 0; font-size: 15px; }
+.search-row button:hover { background: var(--accent-dark); }
+.filters { display: flex; gap: 16px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.filters select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-family: inherit; background: #fff; }
+.meta { margin-top: 26px; color: var(--muted); font-size: 13px; }
+.meta ul { padding-left: 18px; }
+.meta li { margin: 2px 0; }
+.meta button { background: none; border: none; color: var(--navy); text-decoration: underline; padding: 0; font-size: 13px; }
+
+.results-layout { display: flex; gap: 24px; margin-top: 8px; }
+.facets { width: 230px; flex-shrink: 0; border-right: 1px solid var(--line); padding-right: 18px; font-size: 14px; }
+.facets h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin: 0 0 8px; }
+.facets label { display: block; margin: 6px 0; }
+.facets select, .facets input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; font-family: inherit; }
+.results { flex: 1; min-width: 0; }
+.results-head { font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 0; }
+.result { border-bottom: 1px solid var(--line); padding: 16px 0; }
+.result h2 { font-size: 17px; margin: 0 0 2px; color: var(--navy); }
+.result h2 a { text-decoration: none; }
+.result h2 a:hover { text-decoration: underline; }
+.result .crumb { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.result .passage { margin: 0 0 10px; font-size: 15px; }
+.result .passage mark { background: var(--highlight); padding: 0 1px; }
+.result .open { background: #fff; border: 1px solid var(--navy); color: var(--navy); border-radius: 3px; padding: 6px 12px; font-size: 14px; }
+.result .open:hover { background: var(--navy); color: #fff; }
+.skeleton { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.skeleton div { height: 12px; background: var(--bg-soft); margin: 8px 0; border-radius: 2px; }
+.empty, .error { border: 1px solid var(--line); background: var(--bg-soft); padding: 18px; margin-top: 16px; }
+.error button { margin-top: 8px; }
+
+.viewer-head { border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 0; }
+.viewer-head h1 { font-size: 18px; color: var(--navy); margin: 0; }
+.viewer-head .crumb { color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
+.viewer-head .nav button { margin-right: 8px; background: #fff; border: 1px solid var(--navy); color: var(--navy); border-radius: 3px; padding: 5px 10px; font-size: 13px; }
+.viewer-head .nav button:disabled { opacity: 0.4; cursor: default; }
+.viewer-head .nav .pageno { margin-left: 10px; font-size: 13px; color: var(--muted); }
+.viewer-layout { display: flex; gap: 20px; margin-top: 16px; }
+.toc { width: 240px; flex-shrink: 0; border-right: 1px solid var(--line); padding-right: 16px; font-size: 14px; }
+.toc h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin: 0 0 8px; }
+.toc button { display: block; width: 100%; text-align: left; background: none; border: none; padding: 5px 0; font-size: 14px; color: var(--navy); }
+.toc button:hover { text-decoration: underline; }
+.toc .pg { float: right; color: var(--muted); font-size: 12px; }
+.viewer-main { flex: 1; min-width: 0; }
+.viewer-main .hit-passage { background: var(--bg-soft); border: 1px solid var(--line); padding: 12px 14px; margin: 0 0 12px; font-size: 15px; }
+.viewer-main .hit-passage mark { background: var(--highlight); }
+.viewer-main iframe { width: 100%; height: 72vh; border: 1px solid var(--line); }
+
+.upload-box { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 14px; }
+.upload-box input { margin-right: 10px; }
+.upload-box button { background: #fff; border: 1px solid var(--navy); color: var(--navy); border-radius: 3px; padding: 6px 12px; }
+.upload-box .status { color: var(--muted); margin-top: 8px; }
+.back { background: none; border: none; color: var(--navy); text-decoration: underline; padding: 0; font-size: 14px; margin-bottom: 12px; }
