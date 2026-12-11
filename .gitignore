@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+frontend/dist/
+uploads/*
+!uploads/.gitkeep
+samples/*
+!samples/.gitkeep
+data/*
+!data/.gitkeep
+*.db
+*.db-journal
+.DS_Store
+backend/target/
