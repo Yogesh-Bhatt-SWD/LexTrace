@@ -14,9 +14,32 @@ import numpy as np
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 RRF_K = 60
 
+# Natural-language questions contain many common words ("what is the...",
+# "can the ... if ..."). Those words appear in almost every contract, so
+# they must not count as a match — otherwise a question about something
+# that is NOT in the documents would still return random clauses instead
+# of "nothing found".
+STOPWORDS = {
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
+    "what", "when", "where", "which", "who", "whom", "whose", "why", "how",
+    "can", "could", "shall", "should", "will", "would", "may", "might",
+    "do", "does", "did", "done", "have", "has", "had", "having",
+    "i", "me", "my", "we", "our", "you", "your", "he", "she", "it", "its",
+    "they", "them", "their", "this", "that", "these", "those",
+    "in", "on", "at", "to", "from", "by", "for", "of", "with", "without",
+    "and", "or", "but", "if", "then", "than", "so", "as", "into", "about",
+    "any", "all", "each", "other", "such", "only", "also", "not", "no",
+    "please", "tell", "show", "find", "give", "get",
+}
+
 
 def _tokens(text: str) -> list[str]:
     return TOKEN_RE.findall(text.lower())
+
+
+def _query_tokens(text: str) -> list[str]:
+    """Content words of a natural-language query (stopwords removed)."""
+    return [t for t in _tokens(text) if t not in STOPWORDS and len(t) > 2]
 
 
 def _bm25(chunks, query_tokens, k1=1.5, b=0.75):
@@ -61,7 +84,7 @@ def search(store, query: str, query_vec: np.ndarray | None,
         chunks = [c for c in chunks if c["clause_type"].lower() == clause_type.lower()]
     if not chunks:
         return []
-    qtokens = _tokens(query)
+    qtokens = _query_tokens(query)
     # BM25 ranking (index positions into `chunks`).
     bm25_rank = {idx: r for r, (idx, s) in enumerate(_bm25(chunks, qtokens)[:100]) if s > 0}
     # Dense ranking. Cosine similarity is always defined, so a nonsense

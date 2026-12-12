@@ -197,7 +197,7 @@ export default function App() {
                     <p className="results-head">
                       {results.length > 0
                         ? `${results.length} results for “${query}”${tookMs != null ? ` in ${tookMs} ms` : ""}`
-                        : `No clause matched “${query}” — try a broader term, or clear the filters.`}
+                        : `Nothing found for “${query}” — this information is not in the indexed documents. LexTrace does not generate answers, so it shows nothing rather than guessing.`}
                     </p>
                     {results.map((r, i) => (
                       <article className="result" key={`${r.document_id}-${r.page}-${i}`}>
