@@ -53,8 +53,13 @@ def ingest_file(store: Store, path: Path, doc_type: str | None = None,
     pages = extract_pages(path)
     title = pdf_title(path, path.stem.replace("-", " ").replace("_", " ").title())
     dtype = doc_type or _guess_type(path.stem)
-    did = store.upsert_document(title, dtype, path.name, len(pages), sha)
     chunks = chunk_pages(pages)
+    if not chunks:
+        # Scanned/image-only PDF: no readable text. Do not add an empty
+        # document to the index; the caller reports this to the user.
+        return {"id": None, "title": title, "doc_type": dtype,
+                "pages": len(pages), "chunks": 0, "embedded": False}
+    did = store.upsert_document(title, dtype, path.name, len(pages), sha)
     embeddings = None
     if do_embed:
         embeddings = embed_texts([c.text for c in chunks])

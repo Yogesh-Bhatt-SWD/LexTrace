@@ -98,14 +98,28 @@ def get_pdf(doc_id: str, page: int | None = None,
 
 @app.post("/api/upload")
 async def upload(file: UploadFile = File(...)):
-    if not file.filename.lower().endswith(".pdf"):
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(400, "only PDF files are accepted")
-    path = UPLOADS_DIR / file.filename
+    # Keep only the file name (no folders), so any PDF from anywhere works.
+    safe_name = Path(file.filename).name
+    path = UPLOADS_DIR / safe_name
     content = await file.read()
+    if not content:
+        raise HTTPException(400, "the uploaded file is empty")
     path.write_bytes(content)
     sha = sha256_file(path)
     existing = [d for d in _store.list_documents() if d["id"] == _store.doc_id(sha)]
-    result = ingest_file(_store, path)
+    try:
+        result = ingest_file(_store, path)
+    except Exception as e:  # noqa: BLE001 - show the real reason in the UI
+        raise HTTPException(
+            400, f"could not index this PDF: {e}. "
+                 "If it is a scanned/image-only PDF, it has no readable "
+                 "text and needs OCR first.") from e
+    if result["chunks"] == 0:
+        raise HTTPException(
+            400, "no readable text found in this PDF — it looks like a "
+                 "scanned/image-only PDF, which needs OCR before indexing.")
     result["duplicate"] = bool(existing)
     return result
 

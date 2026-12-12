@@ -70,7 +70,7 @@ export default function App() {
   async function uploadFile(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploadMsg("Uploading and indexing…");
+    setUploadMsg(`Uploading and indexing ${file.name}… large PDFs can take a few minutes, please wait.`);
     const fd = new FormData(); fd.append("file", file);
     try {
       const r = await fetch("/api/upload", { method: "POST", body: fd });

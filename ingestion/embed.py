@@ -62,6 +62,8 @@ def _load():
 
 def embed(texts: list[str]) -> np.ndarray | None:
     """Return float32 array of shape (len(texts), dim), or None."""
+    if not texts:
+        return None
     model = _load()
     if model is None:
         return None
