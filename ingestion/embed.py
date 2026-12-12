@@ -48,7 +48,10 @@ def _load():
         from fastembed import TextEmbedding
         for name in (MODEL, FALLBACK_MODEL):
             try:
-                _model = TextEmbedding(model_name=name)
+                # Use all CPU cores — embedding a large PDF (600+ pages)
+                # is the slowest part of upload on a laptop.
+                _model = TextEmbedding(model_name=name,
+                                       threads=os.cpu_count() or 4)
                 _model_name = name
                 return _model
             except Exception as e:  # noqa: BLE001 - try the fallback model
