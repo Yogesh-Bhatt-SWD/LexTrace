@@ -37,9 +37,53 @@ def _tokens(text: str) -> list[str]:
     return TOKEN_RE.findall(text.lower())
 
 
+# A normal person may not know the legal term: they say "rentier",
+# "kirayedaar" or "person living in the house" where the contract says
+# "Lessee". Semantic (dense) search handles much of this by meaning;
+# this small synonym map also expands the keyword side so the same
+# clause is found even when the exact legal word was not used.
+SYNONYMS = {
+    "rentier": ["lessee", "tenant", "rent", "lease", "unpaid", "terminate"],
+    "tenant": ["lessee", "lease", "rent"],
+    "kirayedaar": ["lessee", "tenant", "rent", "lease"],
+    "kiraya": ["rent", "lease"],
+    "landlord": ["lessor", "lease", "rent"],
+    "malik": ["lessor", "owner", "lease"],
+    "owner": ["lessor", "lease"],
+    "house": ["premises", "lease"],
+    "ghar": ["premises", "lease"],
+    "unpaid": ["rent", "terminate", "termination"],
+    "pay": ["rent", "unpaid", "payment"],
+    "giving": ["pay", "rent", "unpaid"],
+    "money": ["rent", "payment"],
+    "living": ["premises", "lessee", "lease"],
+    "person": ["lessee", "employee"],
+    "naukri": ["employment", "employee"],
+    "job": ["employment", "employee", "termination"],
+    "fired": ["terminate", "termination", "employment"],
+    "nikala": ["terminate", "termination", "employment"],
+    "resign": ["terminate", "termination", "notice"],
+    "salary": ["compensation", "employment"],
+    "tankhwah": ["compensation", "salary", "employment"],
+    "zameen": ["land", "premises", "lease"],
+    "secret": ["confidential", "confidentiality", "trade"],
+    "raaz": ["confidential", "confidentiality"],
+    "supplier": ["vendor", "procurement", "goods"],
+    "samaan": ["goods", "delivery", "inspection"],
+    "kharab": ["defect", "fail", "inspection", "reject"],
+    "renew": ["renewal", "automatically"],
+    "badhao": ["renewal", "extension"],
+}
+
+
 def _query_tokens(text: str) -> list[str]:
-    """Content words of a natural-language query (stopwords removed)."""
-    return [t for t in _tokens(text) if t not in STOPWORDS and len(t) > 2]
+    """Content words of a natural-language query (stopwords removed,
+    common synonyms expanded to the legal terms used in contracts)."""
+    tokens = [t for t in _tokens(text) if t not in STOPWORDS and len(t) > 2]
+    expanded = list(tokens)
+    for t in tokens:
+        expanded.extend(SYNONYMS.get(t, []))
+    return expanded
 
 
 def _bm25(chunks, query_tokens, k1=1.5, b=0.75):
