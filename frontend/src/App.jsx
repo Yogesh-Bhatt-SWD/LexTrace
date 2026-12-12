@@ -124,8 +124,8 @@ export default function App() {
             </aside>
             <div className="viewer-main">
               <p className="hit-passage">{highlight(hit.passage, query)}</p>
-              <iframe title="Original PDF" src={`/api/documents/${viewer.doc.id}/pdf#page=${hit.page}`} />
-              <p className="meta">Retrieval only — this is the original document. LexTrace does not generate or rewrite legal text.</p>
+              <iframe title="Original PDF" src={`/api/documents/${viewer.doc.id}/pdf?page=${hit.page}&highlight=${encodeURIComponent((hit.passage || "").slice(0, 600))}#page=${hit.page}`} />
+              <p className="meta">The matched passage is highlighted in yellow on page {hit.page} — that is the part to read. Retrieval only — this is the original document. LexTrace does not generate or rewrite legal text.</p>
             </div>
           </div>
         </main>

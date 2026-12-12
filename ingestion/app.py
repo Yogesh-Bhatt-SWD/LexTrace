@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 from db import BASE, Store, sha256_file
 from embed import available as embed_available, embed as embed_texts, model_name
@@ -55,13 +55,41 @@ def get_document(doc_id: str):
 
 
 @app.get("/api/documents/{doc_id}/pdf")
-def get_pdf(doc_id: str):
+def get_pdf(doc_id: str, page: int | None = None,
+            highlight: str | None = None):
     doc = _store.get_document(doc_id)
     if not doc:
         raise HTTPException(404, "document not found")
     for folder in (UPLOADS_DIR, BASE / "samples"):
         path = folder / doc["filename"]
         if path.exists():
+            if highlight:
+                # Return a copy of the PDF with the matched passage
+                # highlighted on the hit page, so the reader can see
+                # exactly what to read. The original file is untouched.
+                try:
+                    import fitz
+                    pdf = fitz.open(path)
+                    words = highlight.replace("—", " ").replace("-", " ").split()
+                    phrases = [" ".join(words[i:i + 5])
+                               for i in range(0, min(len(words), 80), 5)]
+                    pages = ([page - 1] if page and 1 <= page <= len(pdf)
+                             else range(len(pdf)))
+                    for pno in pages:
+                        pg = pdf[pno]
+                        for phrase in phrases:
+                            for rect in pg.search_for(phrase):
+                                annot = pg.add_highlight_annot(rect)
+                                annot.set_colors(stroke=(1, 0.85, 0))
+                                annot.update()
+                    data = pdf.tobytes()
+                    pdf.close()
+                    return Response(
+                        content=data, media_type="application/pdf",
+                        headers={"Content-Disposition":
+                                 f'inline; filename="{doc["filename"]}"'})
+                except Exception:
+                    pass  # fall through to the plain PDF below
             return FileResponse(path, media_type="application/pdf",
                                 filename=doc["filename"],
                                 content_disposition_type="inline")
