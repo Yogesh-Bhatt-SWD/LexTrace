@@ -109,6 +109,13 @@ async def upload(file: UploadFile = File(...)):
     path.write_bytes(content)
     sha = sha256_file(path)
     existing = [d for d in _store.list_documents() if d["id"] == _store.doc_id(sha)]
+    if existing:
+        # Already indexed: chunks/embeddings are stored in the database,
+        # so return instantly instead of re-embedding the whole PDF.
+        doc = existing[0]
+        return {"id": doc["id"], "title": doc["title"],
+                "doc_type": doc["doc_type"], "pages": doc["pages"],
+                "chunks": 0, "embedded": True, "duplicate": True}
     try:
         result = ingest_file(_store, path)
     except Exception as e:  # noqa: BLE001 - show the real reason in the UI
