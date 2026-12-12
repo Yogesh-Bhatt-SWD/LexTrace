@@ -63,7 +63,8 @@ def get_pdf(doc_id: str):
         path = folder / doc["filename"]
         if path.exists():
             return FileResponse(path, media_type="application/pdf",
-                                filename=doc["filename"])
+                                filename=doc["filename"],
+                                content_disposition_type="inline")
     raise HTTPException(404, "PDF file not found on disk")
 
 
